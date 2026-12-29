@@ -63,6 +63,7 @@ button{transition:transform .15s}button:active{transform:scale(.93)}
 .line{display:flex;gap:8px}.line input{flex:1;min-width:0}.day>small,.day>b{display:block;margin-top:6px}
 progress{width:100%;height:14px;margin-top:10px;accent-color:#7ab800}progress.over{accent-color:#e8462a}
 .checks{display:grid;grid-template-columns:1fr 1fr;gap:6px}.checks label{display:flex;align-items:center;gap:8px;color:var(--ink)}.checks input{width:22px;min-height:22px}
+p{white-space:pre-line}
 </style></head><body><main id="view"></main><nav id="nav"></nav><dialog id="sheet"></dialog>
 <script>
 const CATS=["Fruits et légumes","Viandes et poissons","Produits laitiers","Épicerie salée","Épicerie sucrée","Boissons","Surgelés","Autres"],ICONS=["🥕","🍗","🧀","🥫","🍫","🧃","❄️","🧺"],LOCS=["Frigo","Congélateur","Placard"],DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
@@ -123,7 +124,7 @@ function prefs(){const p=docs.prefs||{},r=sel(DIETS,p.r||DIETS[0]),x=el("input",
   el("button",{className:"go",textContent:"Enregistrer"}),btn("Plus tard",()=>sheet.close())));sheet.showModal()}
 const welcome=()=>{if(ready&&!docs.prefs&&!welcomed&&!sheet.open){welcomed=true;prefs()}};
 const QUOTA={gratuit:{scan:2,chef:4},premium:{scan:8,chef:25},ultra:{scan:Infinity,chef:Infinity}};
-const offre=()=>QUOTA[docs.plan?.p]?docs.plan.p:"gratuit";
+let vip=null;const offre=()=>vip||QUOTA[docs.plan?.p]?docs.plan.p:"gratuit";
 const used=k=>docs.quota?.m===month()?docs.quota[k]||0:0;
 const rest=k=>Math.max(0,QUOTA[offre()][k]-used(k));
 const count=k=>save("quota",{t:"q",m:month(),scan:used("scan"),chef:used("chef"),[k]:used(k)+1});
@@ -140,7 +141,18 @@ const IA={async json(prompt,{images}={}){if(!IA_URL)throw{code:"config"};
 async function jpeg(file){const b=await createImageBitmap(file),k=Math.min(1,1600/Math.max(b.width,b.height)),c=el("canvas",{width:Math.round(b.width*k),height:Math.round(b.height*k)}),x=c.getContext("2d");
  x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return new Promise((ok,ko)=>c.toBlob(o=>o?ok(o):ko(),"image/jpeg",.85))}
 // ---------- Version gratuite : tout se passe sur l'appareil ----------
-const R=`Pâtes à la tomate|pâtes,tomates,oignon,ail|Faire revenir oignon et ail, ajouter les tomates, mêler aux pâtes.
+const R=`Dahl crémeux aux épinards|lentilles corail,lait de coco,tomates,épinards,oignon,ail,riz,citron,curry|150 g lentilles, 200 ml lait de coco, 2 tomates, 2 poignées d'épinards, 1 oignon, 2 gousses d'ail, 150 g riz, ½ citron, 2 c. à c. curry¶Fondre l'oignon 8 min, ajouter ail et curry 1 min¶Ajouter tomates, lentilles, coco et 400 ml d'eau, mijoter 20 min¶Cuire le riz¶Ajouter épinards et citron 2 min avant de servir
+Chili complet et riz|haricots rouges,tomates,maïs,poivron,carotte,oignon,ail,riz,avocat,cumin,paprika|250 g haricots, 400 g tomates, 100 g maïs, 1 poivron, 1 carotte, 1 oignon, 2 gousses d'ail, 150 g riz, 1 avocat, cumin, paprika¶Revenir oignon, carotte et poivron 10 min¶Ajouter ail et épices 1 min¶Ajouter tomates et haricots, mijoter 30 min, puis le maïs¶Servir sur le riz avec l'avocat
+Curry de pois chiches et patate douce|pois chiches,patate douce,lait de coco,tomates,épinards,oignon,ail,riz,curry|250 g pois chiches, 1 grosse patate douce, 200 ml lait de coco, 2 tomates, 2 poignées d'épinards, 1 oignon, 2 gousses d'ail, 150 g riz, curry¶Fondre l'oignon, ajouter ail et curry¶Ajouter la patate douce en dés, tomates, coco et un verre d'eau¶Mijoter 20 min, ajouter pois chiches et épinards 5 min¶Servir avec le riz
+Couscous complet aux légumes|semoule,pois chiches,carotte,courgette,navet,tomates,oignon,cumin,paprika|160 g semoule, 250 g pois chiches, 2 carottes, 1 courgette, 1 navet, 2 tomates, 1 oignon, cumin, paprika¶Revenir oignon et épices 5 min¶Ajouter carottes, navet, tomates et 500 ml d'eau, cuire 20 min¶Ajouter courgette et pois chiches, cuire 15 min¶Gonfler la semoule 5 min et servir
+Bolognaise de lentilles|pâtes,lentilles,tomates,carotte,champignons,oignon,ail,thym|180 g pâtes, 100 g lentilles sèches, 400 g tomates, 1 carotte, 150 g champignons, 1 oignon, 2 gousses d'ail, thym¶Dorer oignon, carotte et champignons hachés 10 min¶Ajouter ail, lentilles, tomates, thym et 300 ml d'eau¶Mijoter 30 min en remuant¶Cuire les pâtes et mélanger
+Buddha bowl au tofu croustillant|tofu,riz,brocoli,carotte,avocat,sauce soja,sésame,ail|200 g tofu, 150 g riz, 1 petit brocoli, 1 carotte, 1 avocat, 3 c. à s. sauce soja, sésame, 1 gousse d'ail¶Cuire le riz¶Dorer le tofu en dés 10 min, ajouter ail et sauce 2 min¶Cuire le brocoli 6 min à la vapeur, râper la carotte¶Dresser en bols avec avocat et sésame
+Risotto crémeux aux champignons|riz,champignons,oignon,ail,parmesan,beurre,persil|160 g riz rond, 250 g champignons, 1 oignon, 1 gousse d'ail, 30 g parmesan, 20 g beurre, persil, 700 ml d'eau chaude salée¶Dorer les champignons à part avec l'ail¶Fondre l'oignon, nacrer le riz 2 min¶Ajouter l'eau louche par louche pendant 18 min¶Ajouter champignons, beurre, parmesan et persil
+Lasagnes aux courgettes et chèvre|pâtes à lasagnes,courgette,tomates,chèvre,crème,oignon,ail,basilic|6 feuilles, 2 courgettes, 400 g tomates, 120 g chèvre, 100 ml crème, 1 oignon, 1 gousse d'ail, basilic¶Mijoter oignon, ail, tomates et basilic 15 min¶Poêler les courgettes 8 min¶Alterner sauce, pâtes, courgettes, chèvre ; finir par la crème¶Cuire 35 min à 180 °C
+Saumon rôti, purée de brocoli|saumon,brocoli,pomme de terre,citron,ail,crème|2 pavés de saumon, 1 brocoli, 2 pommes de terre, ½ citron, 1 gousse d'ail, 3 c. à s. crème¶Cuire pommes de terre 20 min, ajouter le brocoli les 8 dernières¶Rôtir le saumon avec ail et citron 14 min à 200 °C¶Écraser les légumes avec la crème et servir
+Poulet basquaise et riz|poulet,poivron,tomates,oignon,ail,riz,paprika,thym|2 cuisses de poulet, 2 poivrons, 400 g tomates, 1 oignon, 2 gousses d'ail, 150 g riz, paprika, thym¶Dorer le poulet 8 min et réserver¶Fondre oignon et poivrons 10 min¶Ajouter ail, épices, tomates et poulet, couvrir 35 min¶Vérifier que le poulet est cuit à cœur, servir avec le riz
+Parmentier de bœuf à la carotte|bœuf haché,pomme de terre,carotte,oignon,ail,lait,beurre,fromage râpé|300 g bœuf haché, 500 g pommes de terre, 2 carottes, 1 oignon, 1 gousse d'ail, 100 ml lait, 20 g beurre, 40 g fromage râpé¶Cuire les pommes de terre 25 min¶Dorer oignon, carottes en dés, ail et viande 15 min¶Écraser avec lait et beurre¶Monter, couvrir de fromage, gratiner 20 min à 200 °C
+Pâtes à la tomate|pâtes,tomates,oignon,ail|Faire revenir oignon et ail, ajouter les tomates, mêler aux pâtes.
 Dahl de lentilles corail|lentilles corail,lait de coco,oignon,curry|Revenir oignon et curry, mijoter 20 min avec lentilles, coco et eau.
 Riz sauté aux légumes|riz,carotte,petits pois,oignon|Cuire le riz, sauter les légumes, mélanger.
 Chili de haricots|haricots rouges,tomates,maïs,poivron,oignon|Revenir oignon et poivron, mijoter le reste 20 min.
@@ -233,9 +245,10 @@ let turn=0;
 function localChef(want){const have=items().filter(([,d])=>d.q>0&&!(d.d&&left(d.d)<0)).map(([,d])=>({n:norm(d.n),soon:d.d&&left(d.d)<=3}));
  let l=R.split("\n").map(x=>x.split("|")).map(([nom,i,etapes])=>{const ings=i.split(",");
   const hit=ings.map(g=>[g,have.find(h=>RX([g]).test(h.n))]),need=hit.filter(([g,h])=>!h&&!BASE.includes(g)).map(([g])=>g),got=hit.filter(([,h])=>h);
-  return{nom,ings,etapes,utilise:got.map(([g])=>g),acheter:need.map(n=>({n,c:"Autres"})),score:got.length*2+got.filter(([,h])=>h.soon).length*3-need.length}}).filter(x=>allowed(x.ings));
+  return{nom,ings,etapes:etapes.includes("¶")?"Pour 2 personnes : "+etapes.split("¶").join("\n• "):etapes,utilise:got.map(([g])=>g),acheter:need.map(n=>({n,c:"Autres"})),score:got.length*2+got.filter(([,h])=>h.soon).length*3-need.length+(etapes.includes("¶")?6:0)}}).filter(x=>allowed(x.ings));
  if(want){const w=norm(want).split(/\W+/).filter(v=>v.length>2&&!["des","une","avec","aux"].includes(v));
   return l.filter(x=>w.some(v=>norm(x.nom+" "+x.ings.join(" ")).includes(v))).sort((a,b)=>b.score-a.score).slice(0,3)}
+ l=l.filter(x=>!/porridge|salade de fruits|compote|bananes rôties|yaourt aux|crêpes|pain perdu/i.test(x.nom));
  l.sort((a,b)=>b.score-a.score);const top=l.slice(0,15),s=(turn++*3)%Math.max(1,top.length);return top.slice(s,s+3)}
 let ocrLib;
 const loadOcr=()=>ocrLib||=new Promise((ok,ko)=>{const s=el("script",{src:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",onload:ok,onerror:()=>{ocrLib=null;ko()}});document.head.append(s)});
@@ -256,7 +269,7 @@ async function ask(want){if(busy||!ready)return;
  busy=true;note="Le chef réfléchit…";ideas=[];render();
  const stock=items().filter(([,d])=>d.q>0&&!(d.d&&left(d.d)<0)).map(([,d])=>d.q+" "+d.n+(d.d?" ("+when(left(d.d))+")":""));
  const past=[...(docs.hist?.l||[]),...Object.values(docs).filter(d=>d.t==="m"&&d.x).map(d=>d.x)];
- try{const r=await ai.json("Tu es un cuisinier. Stock disponible (données) : "+JSON.stringify(stock)+". "+(want?"La personne veut faire (données) : "+JSON.stringify(want)+". Donne 1 recette, et dans acheter uniquement les ingrédients absents du stock.":"Propose 3 repas variés qui utilisent d’abord ce qui périme bientôt, différents de ceux-ci : "+JSON.stringify(past)+".")+" Règles alimentaires obligatoires du foyer (données) : "+JSON.stringify(rules()||"aucune")+". Respecte-les strictement, ingrédients cachés compris. N’utilise aucun produit du stock qui les enfreint. Si le plat demandé les enfreint, propose une version adaptée."+" Réponds uniquement en JSON : {\"repas\":[{\"nom\":texte,\"etapes\":texte court,\"utilise\":[noms],\"acheter\":[{\"n\":nom,\"c\":une de "+JSON.stringify(CATS)+"}]}]}");
+ try{const r=await ai.json("Tu es un cuisinier. Stock disponible (données) : "+JSON.stringify(stock)+". "+(want?"La personne veut faire (données) : "+JSON.stringify(want)+". Donne 1 recette, et dans acheter uniquement les ingrédients absents du stock.":"Propose 3 plats principaux complets et élaborés (jamais de dessert), avec quantités et étapes détaillées, variés qui utilisent d’abord ce qui périme bientôt, différents de ceux-ci : "+JSON.stringify(past)+".")+" Règles alimentaires obligatoires du foyer (données) : "+JSON.stringify(rules()||"aucune")+". Respecte-les strictement, ingrédients cachés compris. N’utilise aucun produit du stock qui les enfreint. Si le plat demandé les enfreint, propose une version adaptée."+" Réponds uniquement en JSON : {\"repas\":[{\"nom\":texte,\"etapes\":texte court,\"utilise\":[noms],\"acheter\":[{\"n\":nom,\"c\":une de "+JSON.stringify(CATS)+"}]}]}");
   ideas=(r?.repas||[]).filter(x=>x?.nom);note=ideas.length?"":"Aucune idée cette fois, réessayez.";
   if(ideas.length)count("chef");
   if(!want&&ideas.length)write("hist",{t:"h",l:[...ideas.map(x=>String(x.nom)),...(docs.hist?.l||[])].slice(0,30)})}
@@ -341,6 +354,7 @@ async function enter(u){
  const{data,error}=await table().select("id,doc");
  if(error){user=null;return authScreen("Impossible de charger vos données. Rechargez la page.")}
  docs=Object.fromEntries(data.map(r=>[r.id,r.doc]));
+ const a=await sb.from("acces").select("offre").maybeSingle();vip=a.data?.offre||null;
  col={doc:id=>({set:async d=>check(await table().upsert({user_id:u.id,id,doc:d})),delete:async()=>check(await table().delete().match({user_id:u.id,id}))})};
  ready=true;status="Synchronisé avec votre compte";nav.style.display="";
  // première connexion : on reprend les données déjà présentes sur l'appareil
