@@ -141,100 +141,27 @@ const IA={async json(prompt,{images}={}){if(!IA_URL)throw{code:"config"};
 async function jpeg(file){const b=await createImageBitmap(file),k=Math.min(1,1600/Math.max(b.width,b.height)),c=el("canvas",{width:Math.round(b.width*k),height:Math.round(b.height*k)}),x=c.getContext("2d");
  x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return new Promise((ok,ko)=>c.toBlob(o=>o?ok(o):ko(),"image/jpeg",.85))}
 // ---------- Version gratuite : tout se passe sur l'appareil ----------
-const R=`Dahl crémeux aux épinards|lentilles corail,lait de coco,tomates,épinards,oignon,ail,riz,citron,curry|150 g lentilles, 200 ml lait de coco, 2 tomates, 2 poignées d'épinards, 1 oignon, 2 gousses d'ail, 150 g riz, ½ citron, 2 c. à c. curry¶Fondre l'oignon 8 min, ajouter ail et curry 1 min¶Ajouter tomates, lentilles, coco et 400 ml d'eau, mijoter 20 min¶Cuire le riz¶Ajouter épinards et citron 2 min avant de servir
-Chili complet et riz|haricots rouges,tomates,maïs,poivron,carotte,oignon,ail,riz,avocat,cumin,paprika|250 g haricots, 400 g tomates, 100 g maïs, 1 poivron, 1 carotte, 1 oignon, 2 gousses d'ail, 150 g riz, 1 avocat, cumin, paprika¶Revenir oignon, carotte et poivron 10 min¶Ajouter ail et épices 1 min¶Ajouter tomates et haricots, mijoter 30 min, puis le maïs¶Servir sur le riz avec l'avocat
-Curry de pois chiches et patate douce|pois chiches,patate douce,lait de coco,tomates,épinards,oignon,ail,riz,curry|250 g pois chiches, 1 grosse patate douce, 200 ml lait de coco, 2 tomates, 2 poignées d'épinards, 1 oignon, 2 gousses d'ail, 150 g riz, curry¶Fondre l'oignon, ajouter ail et curry¶Ajouter la patate douce en dés, tomates, coco et un verre d'eau¶Mijoter 20 min, ajouter pois chiches et épinards 5 min¶Servir avec le riz
-Couscous complet aux légumes|semoule,pois chiches,carotte,courgette,navet,tomates,oignon,cumin,paprika|160 g semoule, 250 g pois chiches, 2 carottes, 1 courgette, 1 navet, 2 tomates, 1 oignon, cumin, paprika¶Revenir oignon et épices 5 min¶Ajouter carottes, navet, tomates et 500 ml d'eau, cuire 20 min¶Ajouter courgette et pois chiches, cuire 15 min¶Gonfler la semoule 5 min et servir
-Bolognaise de lentilles|pâtes,lentilles,tomates,carotte,champignons,oignon,ail,thym|180 g pâtes, 100 g lentilles sèches, 400 g tomates, 1 carotte, 150 g champignons, 1 oignon, 2 gousses d'ail, thym¶Dorer oignon, carotte et champignons hachés 10 min¶Ajouter ail, lentilles, tomates, thym et 300 ml d'eau¶Mijoter 30 min en remuant¶Cuire les pâtes et mélanger
-Buddha bowl au tofu croustillant|tofu,riz,brocoli,carotte,avocat,sauce soja,sésame,ail|200 g tofu, 150 g riz, 1 petit brocoli, 1 carotte, 1 avocat, 3 c. à s. sauce soja, sésame, 1 gousse d'ail¶Cuire le riz¶Dorer le tofu en dés 10 min, ajouter ail et sauce 2 min¶Cuire le brocoli 6 min à la vapeur, râper la carotte¶Dresser en bols avec avocat et sésame
-Risotto crémeux aux champignons|riz,champignons,oignon,ail,parmesan,beurre,persil|160 g riz rond, 250 g champignons, 1 oignon, 1 gousse d'ail, 30 g parmesan, 20 g beurre, persil, 700 ml d'eau chaude salée¶Dorer les champignons à part avec l'ail¶Fondre l'oignon, nacrer le riz 2 min¶Ajouter l'eau louche par louche pendant 18 min¶Ajouter champignons, beurre, parmesan et persil
-Lasagnes aux courgettes et chèvre|pâtes à lasagnes,courgette,tomates,chèvre,crème,oignon,ail,basilic|6 feuilles, 2 courgettes, 400 g tomates, 120 g chèvre, 100 ml crème, 1 oignon, 1 gousse d'ail, basilic¶Mijoter oignon, ail, tomates et basilic 15 min¶Poêler les courgettes 8 min¶Alterner sauce, pâtes, courgettes, chèvre ; finir par la crème¶Cuire 35 min à 180 °C
-Saumon rôti, purée de brocoli|saumon,brocoli,pomme de terre,citron,ail,crème|2 pavés de saumon, 1 brocoli, 2 pommes de terre, ½ citron, 1 gousse d'ail, 3 c. à s. crème¶Cuire pommes de terre 20 min, ajouter le brocoli les 8 dernières¶Rôtir le saumon avec ail et citron 14 min à 200 °C¶Écraser les légumes avec la crème et servir
-Poulet basquaise et riz|poulet,poivron,tomates,oignon,ail,riz,paprika,thym|2 cuisses de poulet, 2 poivrons, 400 g tomates, 1 oignon, 2 gousses d'ail, 150 g riz, paprika, thym¶Dorer le poulet 8 min et réserver¶Fondre oignon et poivrons 10 min¶Ajouter ail, épices, tomates et poulet, couvrir 35 min¶Vérifier que le poulet est cuit à cœur, servir avec le riz
-Parmentier de bœuf à la carotte|bœuf haché,pomme de terre,carotte,oignon,ail,lait,beurre,fromage râpé|300 g bœuf haché, 500 g pommes de terre, 2 carottes, 1 oignon, 1 gousse d'ail, 100 ml lait, 20 g beurre, 40 g fromage râpé¶Cuire les pommes de terre 25 min¶Dorer oignon, carottes en dés, ail et viande 15 min¶Écraser avec lait et beurre¶Monter, couvrir de fromage, gratiner 20 min à 200 °C
-Pâtes à la tomate|pâtes,tomates,oignon,ail|Faire revenir oignon et ail, ajouter les tomates, mêler aux pâtes.
-Dahl de lentilles corail|lentilles corail,lait de coco,oignon,curry|Revenir oignon et curry, mijoter 20 min avec lentilles, coco et eau.
-Riz sauté aux légumes|riz,carotte,petits pois,oignon|Cuire le riz, sauter les légumes, mélanger.
-Chili de haricots|haricots rouges,tomates,maïs,poivron,oignon|Revenir oignon et poivron, mijoter le reste 20 min.
-Soupe de carottes|carotte,oignon,pomme de terre|Cuire à l'eau 25 min puis mixer.
-Soupe de courgettes|courgette,pomme de terre,ail|Cuire 20 min puis mixer.
-Soupe de poireaux|poireau,pomme de terre,oignon|Fondre les poireaux, couvrir d'eau, cuire 25 min, mixer.
-Velouté de potiron|potiron,oignon,lait de coco|Cuire potiron et oignon, mixer avec le coco.
-Curry de pois chiches|pois chiches,tomates,lait de coco,oignon,curry|Revenir oignon et curry, mijoter 15 min.
-Salade de lentilles|lentilles,carotte,échalote,huile d'olive|Cuire les lentilles, refroidir, assaisonner.
-Salade de pois chiches|pois chiches,concombre,tomates,citron|Couper, mélanger, arroser de citron.
-Taboulé|semoule,tomates,concombre,menthe,citron|Gonfler la semoule, ajouter les légumes, réserver au frais.
-Couscous de légumes|semoule,carotte,courgette,pois chiches,navet|Mijoter les légumes 30 min, servir sur la semoule.
-Ratatouille|courgette,aubergine,poivron,tomates,oignon|Revenir puis mijoter 40 min.
-Poêlée de pommes de terre|pomme de terre,oignon,ail,persil|Sauter à feu moyen 25 min.
-Frites au four|pomme de terre,paprika|Couper, huiler, 35 min à 210 °C.
-Purée de patate douce|patate douce,lait de coco|Cuire, écraser avec le coco.
-Patates douces farcies|patate douce,haricots rouges,maïs,citron|Rôtir 45 min, garnir.
-Légumes rôtis|carotte,courgette,oignon,pomme de terre|Couper, huiler, 35 min à 200 °C.
-Chou sauté au cumin|chou,oignon,cumin|Émincer, sauter 15 min.
-Chou-fleur rôti|chou-fleur,paprika,citron|30 min à 210 °C.
-Brocoli à l'ail et riz|brocoli,riz,ail|Cuire riz et brocoli, poêler avec l'ail.
-Haricots verts à la tomate|haricots verts,tomates,ail|Mijoter 25 min.
-Champignons persillés sur riz|champignons,ail,persil,riz|Poêler à feu vif, servir sur le riz.
-Risotto aux champignons|riz,champignons,oignon|Nacrer le riz, mouiller peu à peu 20 min.
-Riz coco aux épinards|riz,épinards,lait de coco,ail|Cuire le riz dans le coco, ajouter les épinards.
-Tofu sauté aux légumes|tofu,poivron,carotte,sauce soja|Dorer le tofu, ajouter légumes et sauce.
-Nouilles au tofu|nouilles,tofu,carotte,sauce soja|Cuire les nouilles, sauter avec le reste.
-Wok de brocoli au sésame|brocoli,sauce soja,sésame,riz|Sauter le brocoli, ajouter sauce et sésame.
-Tartines avocat tomate|pain,avocat,tomates,citron|Griller, écraser l'avocat, garnir.
-Wraps de crudités|tortillas,carotte,concombre,avocat|Râper, garnir, rouler.
-Tacos aux haricots|tortillas,haricots rouges,tomates,avocat|Chauffer les haricots, garnir.
-Gaspacho|tomates,concombre,poivron,ail|Mixer et servir très frais.
-Salade de riz|riz,maïs,tomates,concombre,olives|Cuire le riz, refroidir, mélanger.
-Salade de pâtes|pâtes,tomates,olives,basilic|Cuire, refroidir, assaisonner.
-Boulgour aux légumes|boulgour,courgette,poivron,oignon|Sauter les légumes, ajouter le boulgour cuit.
-Pâtes courgette citron|pâtes,courgette,citron,ail|Râper la courgette, poêler, mêler.
-Pâtes aux poivrons|pâtes,poivron,oignon,ail|Fondre les poivrons, mêler.
-Lentilles mijotées|lentilles,carotte,oignon,tomates|Mijoter 35 min.
-Haricots blancs à la tomate|haricots blancs,tomates,ail,thym|Mijoter 15 min.
-Porridge à la banane|flocons d'avoine,banane|Cuire à l'eau 5 min, ajouter la banane.
-Salade de fruits|pomme,banane,orange|Couper et mélanger.
-Compote de pommes|pomme,cannelle|Cuire 20 min avec un peu d'eau.
-Bananes rôties au chocolat|banane,chocolat noir|10 min à 200 °C.
-Riz aux haricots noirs|riz,haricots noirs,oignon,cumin|Mijoter les haricots, servir sur le riz.
-Aubergines à la tomate|aubergine,tomates,ail,basilic|Dorer puis mijoter 25 min.
-Omelette aux champignons|œufs,champignons,persil|Poêler les champignons, verser les œufs.
-Frittata aux courgettes|œufs,courgette,oignon|Poêler, verser les œufs, couvrir.
-Shakshuka|œufs,tomates,poivron,oignon|Mijoter la sauce, y pocher les œufs.
-Quiche aux poireaux|pâte brisée,poireau,œufs,crème|Garnir, 35 min à 180 °C.
-Gratin de courgettes|courgette,œufs,crème,fromage râpé|30 min à 190 °C.
-Gratin dauphinois|pomme de terre,crème,lait,ail|1 h à 160 °C.
-Croque tomate fromage|pain,fromage,tomates|Monter et dorer à la poêle.
-Salade grecque|concombre,tomates,feta,olives|Couper et mélanger.
-Pâtes épinards chèvre|pâtes,épinards,chèvre|Tomber les épinards, ajouter le chèvre.
-Gnocchis à la mozzarella|gnocchis,tomates,mozzarella|Mêler et gratiner 15 min.
-Crêpes|farine,œufs,lait,beurre|Mélanger, reposer, cuire à la poêle.
-Pain perdu|pain,œufs,lait|Tremper puis dorer.
-Riz cantonais végétarien|riz,œufs,petits pois,oignon|Brouiller les œufs, sauter avec le riz.
-Yaourt aux fruits|yaourt,pomme,flocons d'avoine|Assembler dans un bol.
-Pâtes au thon|pâtes,thon,tomates,oignon|Mijoter la sauce, mêler.
-Salade niçoise|thon,œufs,tomates,haricots verts,olives|Cuire œufs et haricots, assembler.
-Saumon et brocoli|saumon,brocoli,citron|20 min au four à 190 °C.
-Cabillaud à la tomate|cabillaud,tomates,oignon,ail|Pocher dans la sauce 15 min.
-Curry de poisson|poisson,lait de coco,curry,riz|Mijoter 12 min, servir avec le riz.
-Rillettes de thon|thon,yaourt,citron,pain|Écraser et tartiner.
-Sardines sur pommes de terre|sardines,pomme de terre,persil|Cuire les pommes de terre, garnir.
-Riz au saumon et avocat|riz,saumon,avocat,concombre|Cuire riz et saumon, assembler.
-Wraps au thon|tortillas,thon,maïs,tomates|Garnir et rouler.
-Poisson en papillote|poisson,courgette,citron|20 min à 190 °C.
-Poulet au curry|poulet,lait de coco,curry,oignon,riz|Dorer, mijoter 20 min.
-Poulet rôti aux légumes|poulet,pomme de terre,carotte,oignon|45 min à 200 °C.
-Fajitas de poulet|poulet,poivron,oignon,tortillas|Sauter et garnir.
-Poulet basquaise|poulet,poivron,tomates,oignon|Mijoter 35 min.
-Bolognaise|bœuf haché,tomates,oignon,pâtes|Dorer la viande, mijoter 30 min.
-Hachis parmentier|bœuf haché,pomme de terre,oignon,lait,beurre|Monter et gratiner.
-Boulettes à la tomate|bœuf haché,tomates,ail,semoule|Former, dorer, mijoter.
-Sauté de dinde|dinde,courgette,oignon,riz|Sauter 15 min.`;
+const R=`Dahl de lentilles corail, tarka à l'ail|lentilles corail,lait de coco,tomates,épinards,oignon,ail,riz basmati,citron,curry,cumin|Temps : 45 min. 160 g lentilles corail, 200 ml lait de coco, 2 tomates, 100 g épinards, 1 oignon, 3 gousses d'ail, 150 g riz basmati, 1 citron, 2 c. à c. curry, 1 c. à c. cumin¶Rincer les lentilles jusqu'à ce que l'eau soit claire¶Fondre l'oignon ciselé 10 min à feu doux, ajouter le curry et 2 gousses râpées 1 min¶Ajouter tomates en dés, lentilles, coco et 450 ml d'eau, mijoter 22 min en remuant¶Rincer le riz, le cuire à couvert 11 min dans 225 ml d'eau, laisser reposer 5 min¶Tarka : chauffer 3 c. à s. d'huile, dorer la dernière gousse émincée et le cumin 1 min¶Ajouter épinards et jus de citron au dahl, saler, verser le tarka au moment de servir
+Saumon à l'unilatérale, écrasé au citron, brocoli rôti|saumon,pomme de terre,brocoli,citron,ail,persil|Temps : 45 min. 2 pavés de saumon avec peau, 400 g pommes de terre, 1 brocoli, 1 citron, 1 gousse d'ail, persil, huile d'olive¶Cuire les pommes de terre en peau 25 min départ eau froide salée¶Rôtir le brocoli avec ail et huile 18 min à 220 °C¶Écraser les pommes de terre à la fourchette avec 4 c. à s. d'huile, zeste et persil¶Sécher le saumon, le poser côté peau dans une poêle chaude, 6 min sans le toucher à feu moyen¶Couvrir 2 à 3 min hors du feu : le cœur doit rester moelleux (le cuire à cœur pour une personne fragile)¶Dresser l'écrasé, poser le saumon peau vers le haut, arroser de citron
+Suprême de poulet rôti, jus corsé, purée de carotte|poulet,carotte,pomme de terre,oignon,ail,beurre,thym|Temps : 1 h. 2 suprêmes de poulet, 400 g carottes, 200 g pommes de terre, 1 oignon, 2 gousses d'ail, 40 g beurre, thym¶Cuire carottes et pommes de terre 25 min, mixer avec 25 g de beurre et un peu d'eau de cuisson¶Saler le poulet, le dorer côté peau 7 min sans le bouger¶Ajouter oignon, ail écrasé et thym, enfourner 18 min à 180 °C jusqu'à 74 °C à cœur¶Laisser reposer le poulet 6 min sous une feuille¶Déglacer le plat avec 150 ml d'eau, réduire de moitié en grattant les sucs, monter avec 15 g de beurre¶Napper de jus et servir
+Risotto aux champignons saisis et parmesan|riz,champignons,oignon,ail,parmesan,beurre,persil,citron|Temps : 40 min. 160 g riz arborio, 300 g champignons, 1 oignon, 1 gousse d'ail, 40 g parmesan, 30 g beurre, persil, ½ citron, 800 ml d'eau frémissante salée avec les parures de champignons¶Saisir les champignons à feu très vif en une seule couche 5 min, finir avec ail et persil¶Suer l'oignon sans coloration 8 min¶Nacrer le riz 2 min jusqu'à ce qu'il soit translucide¶Mouiller louche par louche 17 à 18 min en remuant¶Hors du feu, ajouter beurre froid et parmesan, couvrir 2 min¶Ajuster au citron : le risotto doit s'étaler dans l'assiette
+Chou-fleur rôti entier, houmous maison|chou-fleur,pois chiches,citron,ail,persil,sésame,paprika,cumin|Temps : 1 h 10. 1 petit chou-fleur, 250 g pois chiches cuits, 1 citron, 1 gousse d'ail, persil, 2 c. à s. sésame, paprika, cumin¶Blanchir le chou-fleur entier 7 min dans l'eau salée, bien l'égoutter¶Masser avec huile, paprika et cumin, rôtir 40 min à 210 °C en arrosant deux fois¶Torréfier le sésame à sec 3 min¶Mixer longuement pois chiches, sésame, ail, jus de citron, 3 c. à s. d'huile et 2 glaçons¶Étaler le houmous, poser le chou-fleur, parsemer de persil et de zeste
+Bœuf haché en boulettes, sauce tomate mijotée|bœuf haché,tomates,oignon,ail,semoule,persil,cumin,thym|Temps : 55 min. 300 g bœuf haché, 500 g tomates, 2 oignons, 3 gousses d'ail, 150 g semoule, persil, cumin, thym¶Mélanger viande, ½ oignon râpé, 1 gousse, persil, cumin et sel, former 12 boulettes sans trop tasser¶Les colorer 5 min et réserver¶Dans la même poêle, compoter les oignons 12 min, ajouter ail, thym et tomates¶Réduire 15 min, puis pocher les boulettes à couvert 15 min jusqu'à cuisson à cœur¶Verser 180 ml d'eau bouillante salée sur la semoule, couvrir 5 min, égrener à l'huile
+Aubergines laquées soja, riz et sésame|aubergine,sauce soja,sésame,ail,riz,carotte,citron|Temps : 50 min. 2 aubergines, 4 c. à s. sauce soja, 1 c. à s. sésame, 2 gousses d'ail, 150 g riz, 1 carotte, 1 citron, 1 c. à c. sucre¶Fendre les aubergines et quadriller la chair sans percer la peau¶Rôtir chair vers le bas 25 min à 210 °C¶Réduire soja, ail, sucre et 4 c. à s. d'eau 4 min jusqu'à consistance sirupeuse¶Laquer la chair et repasser 8 min sous le gril en surveillant¶Tailler la carotte en rubans, assaisonner au citron¶Servir sur le riz avec le sésame torréfié
+Cabillaud en croûte d'herbes, fondue de poireaux|cabillaud,poireau,pain,persil,beurre,citron,pomme de terre|Temps : 50 min. 2 pavés de cabillaud, 3 poireaux, 2 tranches de pain, persil, 40 g beurre, 1 citron, 300 g pommes de terre¶Saler le poisson 15 min puis l'éponger¶Fondre les poireaux émincés avec 20 g de beurre à couvert 20 min¶Cuire les pommes de terre à la vapeur 20 min¶Mixer pain, persil, zeste et 20 g de beurre, presser sur le poisson¶Enfourner 12 à 14 min à 200 °C : la chair doit s'effeuiller¶Dresser sur les poireaux avec un trait de citron
+Tajine de pois chiches, carottes et citron|pois chiches,carotte,courgette,oignon,ail,tomates,citron,olives,semoule,cumin,paprika,cannelle|Temps : 1 h. 300 g pois chiches cuits, 3 carottes, 1 courgette, 2 oignons, 2 gousses d'ail, 3 tomates, 1 citron non traité, 60 g olives, 150 g semoule, cumin, paprika, cannelle¶Compoter les oignons 12 min avec les épices¶Ajouter ail et tomates, réduire 5 min¶Ajouter carottes en biseaux et 300 ml d'eau, couvrir 20 min¶Ajouter courgette, pois chiches, olives et fines tranches de citron, 15 min à découvert¶Gonfler la semoule 5 min avec 180 ml d'eau bouillante et un filet d'huile
+Gratin de courgettes et chèvre, tomates rôties|courgette,chèvre,crème,œufs,tomates,ail,basilic,pain|Temps : 1 h. 3 courgettes, 120 g chèvre, 150 ml crème, 2 œufs, 4 tomates, 1 gousse d'ail, basilic, 2 tranches de pain¶Trancher les courgettes, saler 15 min et presser : c'est le secret d'un gratin qui ne rend pas d'eau¶Les saisir 6 min à feu vif¶Battre œufs, crème et ail, assaisonner¶Alterner courgettes et chèvre, verser l'appareil, ajouter le pain en miettes¶Cuire 30 min à 180 °C avec les tomates à côté¶Reposer 10 min, finir au basilic
+Velouté de potiron rôti, croûtons à l'ail|potiron,oignon,ail,lait de coco,pain,citron,curry|Temps : 55 min. 800 g potiron, 1 oignon, 3 gousses d'ail, 150 ml lait de coco, 3 tranches de pain, ½ citron, curry¶Rôtir potiron et 2 gousses d'ail 30 min à 210 °C jusqu'à coloration¶Suer l'oignon avec le curry 8 min¶Ajouter potiron, ail et 500 ml d'eau, mijoter 10 min¶Mixer 3 min avec le coco pour un velouté soyeux, ajuster au citron¶Frotter le pain à l'ail, couper en dés et dorer à l'huile¶Servir très chaud, croûtons à part
+Chili aux deux haricots, guacamole|haricots rouges,haricots noirs,tomates,poivron,oignon,ail,maïs,avocat,citron,riz,cumin,paprika|Temps : 1 h. 200 g haricots rouges cuits, 200 g haricots noirs cuits, 400 g tomates, 2 poivrons, 1 oignon, 3 gousses d'ail, 100 g maïs, 1 avocat, 1 citron, 150 g riz, cumin, paprika¶Griller les poivrons à feu vif 8 min¶Fondre l'oignon 8 min, torréfier les épices 1 min, ajouter l'ail¶Ajouter tomates, haricots et 150 ml d'eau, mijoter 35 min à découvert¶Écraser une louche de haricots pour lier, ajouter le maïs¶Écraser l'avocat avec citron et sel¶Servir sur le riz avec le guacamole
+Lasagnes de légumes, béchamel maison|pâtes à lasagnes,courgette,aubergine,tomates,oignon,ail,lait,beurre,farine,parmesan,basilic|Temps : 1 h 40. 9 feuilles, 2 courgettes, 1 aubergine, 600 g tomates, 1 oignon, 2 gousses d'ail, 500 ml lait, 40 g beurre, 40 g farine, 50 g parmesan, basilic¶Rôtir courgettes et aubergine en dés 25 min à 220 °C¶Réduire oignon, ail, tomates et basilic 25 min¶Cuire beurre et farine 2 min, verser le lait froid en fouettant, épaissir 6 min¶Alterner sauce, feuilles, légumes et béchamel sur 3 étages, finir par béchamel et parmesan¶Cuire 40 min à 180 °C¶Reposer 15 min avant de découper
+Tofu croustillant, nouilles sautées au wok|tofu,nouilles,brocoli,carotte,poivron,sauce soja,ail,citron,sésame|Temps : 40 min. 250 g tofu ferme, 160 g nouilles, ½ brocoli, 1 carotte, 1 poivron, 4 c. à s. sauce soja, 2 gousses d'ail, 1 citron, sésame¶Presser le tofu 15 min entre deux linges¶Le dorer en cubes sur toutes les faces 10 min et réserver¶Cuire les nouilles 1 min de moins que le paquet, rincer¶Saisir les légumes en julienne à feu maximal 5 min, ils doivent rester croquants¶Ajouter ail, nouilles, soja et citron 2 min¶Remettre le tofu, parsemer de sésame
+Poulet basquaise traditionnel|poulet,poivron,tomates,oignon,ail,riz,paprika,thym,laurier,piment|Temps : 1 h 15. 2 cuisses de poulet, 3 poivrons, 500 g tomates, 2 oignons, 3 gousses d'ail, 150 g riz, paprika, thym, laurier, piment¶Saler le poulet et le colorer 10 min sur toutes les faces, réserver¶Fondre oignons et poivrons en lanières 15 min¶Ajouter ail et épices 1 min, puis tomates, thym et laurier¶Remettre le poulet, couvrir et mijoter 40 min à petit feu jusqu'à ce que la chair se détache¶Réduire la sauce 5 min à découvert¶Servir avec le riz
+Shakshuka aux poivrons fondants et feta|œufs,tomates,poivron,oignon,ail,feta,persil,pain,cumin,paprika|Temps : 40 min. 4 œufs, 500 g tomates, 2 poivrons, 1 oignon, 2 gousses d'ail, 60 g feta, persil, pain, cumin, paprika¶Fondre oignon et poivrons 15 min jusqu'à ce qu'ils confisent¶Torréfier les épices et l'ail 1 min¶Ajouter les tomates, réduire 12 min : la sauce doit tenir un sillon¶Creuser 4 nids, casser les œufs, couvrir 6 min à feu doux¶Émietter la feta, ajouter le persil¶Servir dans la poêle avec le pain grillé`;
 const norm=s=>String(s).toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/(\w{3})[sx]\b/g,"$1");
 const RX=a=>new RegExp("\\b("+a.map(norm).join("|")+")\\b");
-const BASE=["huile d'olive","curry","paprika","cumin","thym","cannelle"];
-const MEAT=RX(["poulet","bœuf","dinde"]),FISH=RX(["thon","saumon","cabillaud","sardine","poisson"]),ANIM=RX(["œuf","crème","beurre","fromage","feta","chèvre","mozzarella","yaourt","pâte brisée","gnocchi"]),LAIT=/\b(creme|beurre|fromage|feta|chevre|mozzarella|yaourt|pate brisee|chocolat)\b|\blait\b(?! de coco)/;
-const AL={"Gluten":RX(["pâte","pain","farine","semoule","boulgour","tortilla","nouille","sauce soja","pâte brisée","gnocchi","flocon"]),"Lait":LAIT,"Œufs":RX(["œuf","pâte brisée","gnocchi"]),"Poisson":FISH,"Soja":RX(["tofu","soja","chocolat"]),"Sésame":RX(["sésame"]),"Sulfites":RX(["olive","moutarde"])};
+const BASE=["huile d'olive","curry","paprika","cumin","thym","cannelle","laurier","piment"];
+const MEAT=RX(["poulet","bœuf","dinde"]),FISH=RX(["thon","saumon","cabillaud","sardine","poisson"]),ANIM=RX(["œuf","parmesan","crème","beurre","fromage","feta","chèvre","mozzarella","yaourt","pâte brisée","gnocchi"]),LAIT=/\b(creme|beurre|parmesan|fromage|feta|chevre|mozzarella|yaourt|pate brisee|chocolat)\b|\blait\b(?! de coco)/;
+const AL={"Gluten":RX(["pâte","pain","farine","semoule","boulgour","tortilla","nouille","sauce soja","pâte brisée","gnocchi","flocon","lasagne"]),"Lait":LAIT,"Œufs":RX(["œuf","pâte brisée","gnocchi"]),"Poisson":FISH,"Soja":RX(["tofu","soja","chocolat"]),"Sésame":RX(["sésame"]),"Sulfites":RX(["olive","moutarde"])};
 function allowed(ings){const p=docs.prefs||{},t=norm(ings.join(" , ")),m=MEAT.test(t),f=FISH.test(t),r=p.r;
  if((r==="Végétarien"||r==="Végan")&&(m||f))return false;
  if(r==="Végan"&&(ANIM.test(t)||LAIT.test(t)))return false;
