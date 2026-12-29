@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon garde-manger</title>
+<meta name="claude:search" content="Prototype d’appli mobile de garde-manger : stock du frigo et des placards, dates de péremption, scan de ticket, liste de courses, planning des repas et offres d’abonnement.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6ee;--card:#fff;--ink:#10261c;--mute:#5b7065;--deep:#0f4632;--lime:#c9f25c;--red:#e8462a;--line:#dfe8da;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1712;--card:#13271e;--ink:#edf6ea;--mute:#98b0a3;--deep:#1c6248;--line:#264034;--red:#ff7a5f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a1712;--card:#13271e;--ink:#edf6ea;--mute:#98b0a3;--deep:#1c6248;--line:#264034;--red:#ff7a5f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:0 14px 110px}
+h1,h2,h3,.big{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+header{background:var(--deep);color:#fff;margin:0 -14px 16px;padding:20px 18px;border-radius:0 0 30px 30px}
+h1{font-size:2.1rem;line-height:1.05;font-weight:800}header p{margin:6px 0 0;opacity:.8;font-size:.85rem}
+.alert{background:var(--lime);color:#10261c;border-radius:20px;padding:14px 16px;margin-top:16px;display:flex;gap:12px;align-items:center}
+.big{font-size:2.6rem;font-weight:800}
+h2{font-size:1.15rem;margin:22px 0 8px}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:44px}
+button{cursor:pointer;font-weight:600}
+.go{background:var(--deep);border-color:var(--deep);color:#fff}
+.wide{width:100%;margin-top:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.chips button{white-space:nowrap;border-radius:99px}
+.chips .on{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:10px;align-items:center;background:var(--card);padding:10px;border-radius:18px;margin-bottom:8px}
+.ico{font-size:1.7rem;width:46px;height:46px;display:grid;place-items:center;background:var(--bg);border-radius:14px;flex:none}
+.row .txt{flex:1;min-width:0;text-align:left;border:0;padding:0;background:none;overflow-wrap:anywhere}
+small{display:block;color:var(--mute);font-weight:400}.soon small{color:var(--red);font-weight:700}
+.row .s{padding:0;width:40px;flex:none}
+nav{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center}
+nav button{flex:1;max-width:6rem;border:0;background:none;padding:4px;font-size:.72rem;color:var(--mute)}
+nav button span{display:block;font-size:1.35rem;border-radius:99px;margin:0 8px}
+nav .on{color:var(--ink)}nav .on span{background:var(--lime)}
+.day{background:var(--card);border-radius:18px;padding:12px;margin-bottom:8px}.day div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.day input{min-width:0;width:100%;background:var(--bg)}
+.plan{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;margin-bottom:12px}
+.plan.best{background:var(--deep);border-color:var(--lime);color:#fff}.plan ul{padding-left:18px}
+dialog{border:0;border-radius:26px 26px 0 0;background:var(--card);color:var(--ink);width:100%;max-width:30rem;margin:auto auto 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+dialog::backdrop{background:#0008}
+dialog form{display:grid;gap:10px}label{font-size:.85rem;color:var(--mute);display:grid;gap:4px}
+input:focus-visible,button:focus-visible{outline:3px solid #7ab800;outline-offset:2px}
+p{color:var(--mute)}
+.fridge{position:relative;perspective:1200px;background:linear-gradient(160deg,#dfeaf0,#b9cbd6);border-radius:30px;padding:10px;box-shadow:0 14px 30px #0003;color:#10261c}
+.box{background:linear-gradient(#f7fdff,#e3f2f8);border-radius:20px;padding:8px;margin-bottom:8px;min-height:110px}.box.cold{background:linear-gradient(#e4f3ff,#c4e2fa)}.box:last-of-type{margin:0}
+.box h3{font-size:.9rem}
+.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:end;min-height:54px;padding:4px 0;border-bottom:5px solid #9fc3d466}
+.food{position:relative;min-width:0;padding:2px 0;background:none;border:0;color:#10261c;font-size:.62rem;line-height:1.1;overflow-wrap:anywhere}
+.food span{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 2px;border-radius:12px;background:#fff;box-shadow:0 2px 6px #0002;font-size:1.5rem}.food i{position:absolute;top:-2px;right:0;background:#0f4632;color:#fff;border-radius:99px;padding:0 6px;font-style:normal;font-weight:700}
+.food.soon span{filter:drop-shadow(0 0 7px #e8462a)}
+.door{position:absolute;inset:0;border-radius:30px;background:linear-gradient(105deg,#f4f8fa,#bccdd8);transform-origin:left;transform:rotateY(-105deg);opacity:0;pointer-events:none;z-index:2}
+.door::after{content:"";position:absolute;right:18px;top:35%;width:10px;height:30%;border-radius:9px;background:#6f8794}
+button{transition:transform .15s}button:active{transform:scale(.93)}
+@media(prefers-reduced-motion:no-preference){
+.enter>*{animation:up .45s backwards}.enter>:nth-child(2){animation-delay:.07s}.enter>:nth-child(3){animation-delay:.14s}.enter>:nth-child(n+4){animation-delay:.2s}
+.enter .fridge{animation:none}.enter .door{animation:open 1.3s .2s backwards ease-in-out}.enter .food{animation:pop .5s 1s backwards cubic-bezier(.3,1.7,.5,1)}
+.food.soon span{animation:wiggle 1.6s infinite}.alert .big{animation:beat 2s infinite}nav .on span{animation:pop .4s}dialog[open]{animation:rise .3s}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes open{0%,15%{transform:none;opacity:1}90%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+@keyframes wiggle{0%,70%,100%{transform:none}78%{transform:rotate(-9deg)}88%{transform:rotate(9deg)}}
+@keyframes beat{50%{transform:scale(1.12)}}
+@keyframes rise{from{transform:translateY(100%)}}
+.line{display:flex;gap:8px}.line input{flex:1;min-width:0}.day>small,.day>b{display:block;margin-top:6px}
+progress{width:100%;height:14px;margin-top:10px;accent-color:#7ab800}progress.over{accent-color:#e8462a}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px}.checks label{display:flex;align-items:center;gap:8px;color:var(--ink)}.checks input{width:22px;min-height:22px}
+</style></head><body><main id="view"></main><nav id="nav"></nav><dialog id="sheet"></dialog>
+<script>
+const CATS=["Fruits et légumes","Viandes et poissons","Produits laitiers","Épicerie salée","Épicerie sucrée","Boissons","Surgelés","Autres"],ICONS=["🥕","🍗","🧀","🥫","🍫","🧃","❄️","🧺"],LOCS=["Frigo","Congélateur","Placard"],DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+let docs={},tab="Stock",filter="Tout",col=null,sample=null,found=[],msg="",ready=false,status="Chargement…",yearly=true;
+const $=s=>document.querySelector(s),view=$("#view"),sheet=$("#sheet");
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const btn=(textContent,onclick,className="")=>el("button",{type:"button",textContent,onclick,className});
+const sel=(list,v)=>{const s=el("select",{},...list.map(x=>el("option",{textContent:x})));s.value=v;return s};
+const items=()=>Object.entries(docs).filter(([,d])=>d.t==="i").sort((a,b)=>(a[1].d||"9").localeCompare(b[1].d||"9")||a[1].n.localeCompare(b[1].n));
+const cat=c=>CATS.includes(c)?c:"Autres";
+const left=d=>d?Math.round((new Date(d+"T00:00")-new Date().setHours(0,0,0,0))/864e5):null;
+const when=n=>n===null?"":n<0?"Périmé":n===0?"Expire aujourd’hui":"Expire dans "+n+" j";
+async function write(id,d){if(!ready)return;if(d)docs[id]=d;else delete docs[id];
+ try{if(col){d?await col.doc(id).set(d):await col.doc(id).delete()}else localStorage.setItem("gm",JSON.stringify(docs))}catch(e){status="Enregistrement impossible, réessayez.";render()}}
+function save(id,d){write(id,d);render()}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function add(n,c,l,q,d="",e=""){n=n.trim();if(!n)return;const same=items().find(([,x])=>x.n.toLowerCase()===n.toLowerCase());
+ if(same){const o=same[1];save(same[0],{...o,q:o.q+q,d:o.q&&o.d&&(!d||o.d<d)?o.d:d})}else save(uid(),{t:"i",n,c,l,q,d,e})}
+function edit(id,d,q=1){const v=d||{n:"",c:"Autres",l:"Frigo",q,d:""};
+ const n=el("input",{value:v.n,required:true,placeholder:"Ex. : yaourts"}),c=sel(CATS,cat(v.c)),l=sel(LOCS,v.l),x=el("input",{type:"date",value:v.d||""});
+ sheet.replaceChildren(el("form",{onsubmit:e=>{e.preventDefault();id?save(id,{...v,n:n.value.trim()||v.n,c:c.value,l:l.value,d:x.value}):add(n.value,c.value,l.value,q,x.value);sheet.close()}},
+  el("h3",{textContent:id?"Modifier le produit":"Nouveau produit"}),el("label",{},"Produit",n),el("label",{},"Catégorie",c),el("label",{},"Rangement",l),el("label",{},"Date de péremption (facultatif)",x),
+  el("button",{className:"go",textContent:"Enregistrer"}),...(id?[btn("Supprimer",()=>{save(id,null);sheet.close()})]:[]),btn("Fermer",()=>sheet.close())));sheet.showModal()}
+function group(list,row){CATS.forEach((c,i)=>{const g=list.filter(([,d])=>cat(d.c)===c);if(g.length)view.append(el("h2",{textContent:c}),...g.map(([id,d])=>row(id,d,ICONS[i])))})}
+function row(id,d,ico,...actions){const n=d.q?left(d.d):null;
+ return el("div",{className:"row"+(n!==null&&n<=3?" soon":"")},el("span",{className:"ico",textContent:emoji(d)}),
+  el("button",{className:"txt",onclick:()=>edit(id,d)},d.n,el("small",{textContent:[d.l,when(n)].filter(Boolean).join(", ")})),...actions)}
+function head(title,sub){view.append(el("header",{},el("h1",{textContent:title}),el("p",{textContent:sub||status})))}
+const WORDS=[["pain au chocolat|croissant|brioche","🥐"],["yaourt|yogourt|fromage blanc|compote","🥣"],["glace|crème glacée","🍨"],["chocolat|nutella","🍫"],["jus","🧃"],["sauce|conserve|soupe","🥫"],["confiture|miel","🍯"],["biscuit|gâteau|cookie","🍪"],["céréales|muesli","🥣"],["pâtes|spaghetti|coquillettes","🍝"],["riz","🍚"],["frites","🍟"],["crème","🥛"],["fraise","🍓"],["orange|clémentine|mandarine","🍊"],["citron","🍋"],["poire","🍐"],["raisin","🍇"],["pêche|abricot","🍑"],["melon","🍈"],["pastèque","🍉"],["ananas","🍍"],["kiwi","🥝"],["cerise","🍒"],["avocat","🥑"],["concombre|courgette|cornichon","🥒"],["poivron","🫑"],["brocoli|chou","🥦"],["oignon|échalote","🧅"],["ail","🧄"],["champignon","🍄"],["maïs","🌽"],["aubergine","🍆"],["saucisse|merguez","🌭"],["lardon|bacon","🥓"],["crevette","🦐"],["café","☕"],["thé","🍵"],["soda|coca|limonade","🥤"],["bière","🍺"],["vin","🍷"],["huile","🫒"],["sel","🧂"],["lait","🥛"],["yaourt","🍶"],["oeuf|œuf","🥚"],["beurre","🧈"],["fromage|emmental|camembert","🧀"],["pomme de terre|patate","🥔"],["pomme","🍎"],["banane","🍌"],["tomate","🍅"],["carotte","🥕"],["salade","🥬"],["poulet|dinde","🍗"],["steak|boeuf|bœuf","🥩"],["jambon","🥓"],["poisson|saumon|thon","🐟"],["jus","🧃"],["eau","💧"],["pizza","🍕"],["glace","🍨"],["pain","🍞"]];
+const emoji=d=>{const w=WORDS.find(([k])=>new RegExp("(^|[^a-zà-ÿ])("+k+")s?($|[^a-zà-ÿ])","i").test(d.n));return w?w[1]:d.e||ICONS[CATS.indexOf(cat(d.c))]};
+let shown="";
+function fridge(){head("Mon frigo","Touchez un produit pour le modifier");
+ const box=(place,cls)=>{const l=items().filter(([,d])=>d.q>0&&d.l===place),shelves=[];
+  for(let i=0;i<Math.max(l.length,1);i+=5)shelves.push(el("div",{className:"shelf"},...l.slice(i,i+5).map(([id,d])=>el("button",{className:"food"+(d.d&&left(d.d)<=3?" soon":""),onclick:()=>edit(id,d)},el("span",{textContent:emoji(d)}),d.n,el("i",{textContent:d.q})))));
+  return el("div",{className:"box "+cls},el("h3",{textContent:place+(l.length?"":" : vide")}),...shelves)};
+ view.append(el("div",{className:"fridge"},box("Congélateur","cold"),box("Frigo",""),el("div",{className:"door"})),btn("＋ Mettre un produit au frigo",()=>edit(),"go wide"))}
+const NAV=[["Frigo","🧊"],["Stock","🏠"],["Courses","🛒"],["Repas","🍽️"],["Budget","💶"]];
+let sub="Planning",ai=null,total="",ideas=[],busy=false,note="",wish="";
+const month=()=>new Date().toLocaleDateString("sv").slice(0,7),euro=x=>x.toLocaleString("fr-FR",{style:"currency",currency:"EUR"}),num=v=>Math.round(parseFloat(String(v).replace(",","."))*100)/100||0;
+const go=t=>{tab=t;render();scrollTo(0,0)};
+const spend=(x,s)=>{if(x>0)save(uid(),{t:"e",m:month(),x,s,j:new Date().toLocaleDateString("fr-FR")})};
+const money=(ph,label,ok)=>{const i=el("input",{type:"number",step:"0.01",min:"0",inputMode:"decimal",placeholder:ph,ariaLabel:ph,required:true});return el("form",{className:"line",onsubmit:e=>{e.preventDefault();ok(num(i.value))}},i,el("button",{className:"go",textContent:label}))};
+function budget(){const b=docs.budget?.x||0,l=Object.entries(docs).filter(([,d])=>d.t==="e"&&d.m===month()),sum=l.reduce((a,[,d])=>a+d.x,0);
+ head("Mon budget courses","Ce mois-ci");
+ view.append(el("div",{className:"day"},el("div",{className:"big",textContent:euro(sum)}),el("b",{textContent:b?(sum>b?"Dépassé de "+euro(sum-b):"Il reste "+euro(b-sum)+" sur "+euro(b)):"Fixez votre budget du mois"}),el("progress",{max:b||1,value:b?Math.min(sum,b):0,className:sum>b&&b?"over":"",ariaLabel:"Budget utilisé"})),
+  el("h2",{textContent:"Budget par mois"}),money(b?"Actuel : "+euro(b):"Ex. : 300","Valider",x=>save("budget",{t:"b",x})),
+  el("h2",{textContent:"Courses sans ticket"}),money("Ex. : 100","Ajouter",x=>spend(x,"Saisie manuelle")),
+  btn("📸 Scanner un ticket",()=>go("Ticket"),"wide"),el("h2",{textContent:"Dépenses"}),
+  ...l.sort((a,c)=>c[0].localeCompare(a[0])).map(([id,d])=>el("div",{className:"row"},el("span",{className:"txt"},euro(d.x),el("small",{textContent:d.s+", "+d.j})),btn("✕",()=>save(id,null),"s"))),
+  btn("⭐ Voir Premium",()=>go("Premium"),"wide"))}
+const DIETS=["Aucun régime particulier","Végétarien","Végan","Pescétarien","Sans porc","Halal","Casher"],ALG=["Gluten","Lait","Œufs","Arachides","Fruits à coque","Poisson","Crustacés","Mollusques","Soja","Sésame","Céleri","Moutarde","Lupin","Sulfites"];
+let welcomed=false;
+const rules=()=>{const p=docs.prefs;return p?[p.r===DIETS[0]?"":p.r,p.a?.length?"allergies : "+p.a.join(", "):"",p.x].filter(Boolean).join(" ; "):""};
+function prefs(){const p=docs.prefs||{},r=sel(DIETS,p.r||DIETS[0]),x=el("input",{value:p.x||"",placeholder:"Ex. : sans alcool, allergie au kiwi"});
+ const boxes=ALG.map(a=>el("input",{type:"checkbox",value:a,checked:!!p.a?.includes(a)}));
+ sheet.replaceChildren(el("form",{onsubmit:e=>{e.preventDefault();ideas=[];note="";save("prefs",{t:"p",r:r.value,a:boxes.filter(b=>b.checked).map(b=>b.value),x:x.value.trim()});sheet.close()}},
+  el("h3",{textContent:"Comment mangez-vous ?"}),el("label",{},"Régime",r),el("b",{textContent:"Allergies du foyer"}),el("div",{className:"checks"},...boxes.map(b=>el("label",{},b,b.value))),el("label",{},"Autre allergie ou habitude",x),
+  el("button",{className:"go",textContent:"Enregistrer"}),btn("Plus tard",()=>sheet.close())));sheet.showModal()}
+const welcome=()=>{if(ready&&!docs.prefs&&!welcomed&&!sheet.open){welcomed=true;prefs()}};
+const QUOTA={gratuit:{scan:2,chef:4},premium:{scan:8,chef:25},ultra:{scan:Infinity,chef:Infinity}};
+const offre=()=>QUOTA[docs.plan?.p]?docs.plan.p:"gratuit";
+const used=k=>docs.quota?.m===month()?docs.quota[k]||0:0;
+const rest=k=>Math.max(0,QUOTA[offre()][k]-used(k));
+const count=k=>save("quota",{t:"q",m:month(),scan:used("scan"),chef:used("chef"),[k]:used(k)+1});
+function gate(k,what){const max=QUOTA[offre()][k];if(rest(k)){view.append(el("p",{textContent:what+" : "+(max===Infinity?"illimité":rest(k)+" sur "+max+" restant(s) ce mois-ci.")}));return true}
+ view.append(el("p",{textContent:"Limite du mois atteinte pour votre formule."}),btn("⭐ Voir les formules",()=>go("Premium"),"go wide"));return false}
+const why=e=>({rate_limited:"trop de demandes, réessayez plus tard",bad_key:"clé API refusée",config:"adresse du serveur non renseignée",invalid_json:"réponse illisible, réessayez"}[e?.code]||"erreur, réessayez")+" ("+(e?.code||"réseau")+").";
+const IA_URL=""; // collez ici l’adresse de votre Worker, ex. https://garde-manger.votrenom.workers.dev
+const IA={async json(prompt,{images}={}){if(!IA_URL)throw{code:"config"};
+ const image=images&&await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(images[0])});
+ const res=await fetch(IA_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image})});
+ if(!res.ok)throw{code:res.status===429?"rate_limited":res.status===401?"bad_key":"http_"+res.status};
+ const t=(await res.json()).text.replace(/<think>[\s\S]*?<\/think>/g,"");
+ try{return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))}catch(e){throw{code:"invalid_json"}}}};
+async function jpeg(file){const b=await createImageBitmap(file),k=Math.min(1,1600/Math.max(b.width,b.height)),c=el("canvas",{width:Math.round(b.width*k),height:Math.round(b.height*k)}),x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return new Promise((ok,ko)=>c.toBlob(o=>o?ok(o):ko(),"image/jpeg",.85))}
+// ---------- Version gratuite : tout se passe sur l'appareil ----------
+const R=`Pâtes à la tomate|pâtes,tomates,oignon,ail|Faire revenir oignon et ail, ajouter les tomates, mêler aux pâtes.
+Dahl de lentilles corail|lentilles corail,lait de coco,oignon,curry|Revenir oignon et curry, mijoter 20 min avec lentilles, coco et eau.
+Riz sauté aux légumes|riz,carotte,petits pois,oignon|Cuire le riz, sauter les légumes, mélanger.
+Chili de haricots|haricots rouges,tomates,maïs,poivron,oignon|Revenir oignon et poivron, mijoter le reste 20 min.
+Soupe de carottes|carotte,oignon,pomme de terre|Cuire à l'eau 25 min puis mixer.
+Soupe de courgettes|courgette,pomme de terre,ail|Cuire 20 min puis mixer.
+Soupe de poireaux|poireau,pomme de terre,oignon|Fondre les poireaux, couvrir d'eau, cuire 25 min, mixer.
+Velouté de potiron|potiron,oignon,lait de coco|Cuire potiron et oignon, mixer avec le coco.
+Curry de pois chiches|pois chiches,tomates,lait de coco,oignon,curry|Revenir oignon et curry, mijoter 15 min.
+Salade de lentilles|lentilles,carotte,échalote,huile d'olive|Cuire les lentilles, refroidir, assaisonner.
+Salade de pois chiches|pois chiches,concombre,tomates,citron|Couper, mélanger, arroser de citron.
+Taboulé|semoule,tomates,concombre,menthe,citron|Gonfler la semoule, ajouter les légumes, réserver au frais.
+Couscous de légumes|semoule,carotte,courgette,pois chiches,navet|Mijoter les légumes 30 min, servir sur la semoule.
+Ratatouille|courgette,aubergine,poivron,tomates,oignon|Revenir puis mijoter 40 min.
+Poêlée de pommes de terre|pomme de terre,oignon,ail,persil|Sauter à feu moyen 25 min.
+Frites au four|pomme de terre,paprika|Couper, huiler, 35 min à 210 °C.
+Purée de patate douce|patate douce,lait de coco|Cuire, écraser avec le coco.
+Patates douces farcies|patate douce,haricots rouges,maïs,citron|Rôtir 45 min, garnir.
+Légumes rôtis|carotte,courgette,oignon,pomme de terre|Couper, huiler, 35 min à 200 °C.
+Chou sauté au cumin|chou,oignon,cumin|Émincer, sauter 15 min.
+Chou-fleur rôti|chou-fleur,paprika,citron|30 min à 210 °C.
+Brocoli à l'ail et riz|brocoli,riz,ail|Cuire riz et brocoli, poêler avec l'ail.
+Haricots verts à la tomate|haricots verts,tomates,ail|Mijoter 25 min.
+Champignons persillés sur riz|champignons,ail,persil,riz|Poêler à feu vif, servir sur le riz.
+Risotto aux champignons|riz,champignons,oignon|Nacrer le riz, mouiller peu à peu 20 min.
+Riz coco aux épinards|riz,épinards,lait de coco,ail|Cuire le riz dans le coco, ajouter les épinards.
+Tofu sauté aux légumes|tofu,poivron,carotte,sauce soja|Dorer le tofu, ajouter légumes et sauce.
+Nouilles au tofu|nouilles,tofu,carotte,sauce soja|Cuire les nouilles, sauter avec le reste.
+Wok de brocoli au sésame|brocoli,sauce soja,sésame,riz|Sauter le brocoli, ajouter sauce et sésame.
+Tartines avocat tomate|pain,avocat,tomates,citron|Griller, écraser l'avocat, garnir.
+Wraps de crudités|tortillas,carotte,concombre,avocat|Râper, garnir, rouler.
+Tacos aux haricots|tortillas,haricots rouges,tomates,avocat|Chauffer les haricots, garnir.
+Gaspacho|tomates,concombre,poivron,ail|Mixer et servir très frais.
+Salade de riz|riz,maïs,tomates,concombre,olives|Cuire le riz, refroidir, mélanger.
+Salade de pâtes|pâtes,tomates,olives,basilic|Cuire, refroidir, assaisonner.
+Boulgour aux légumes|boulgour,courgette,poivron,oignon|Sauter les légumes, ajouter le boulgour cuit.
+Pâtes courgette citron|pâtes,courgette,citron,ail|Râper la courgette, poêler, mêler.
+Pâtes aux poivrons|pâtes,poivron,oignon,ail|Fondre les poivrons, mêler.
+Lentilles mijotées|lentilles,carotte,oignon,tomates|Mijoter 35 min.
+Haricots blancs à la tomate|haricots blancs,tomates,ail,thym|Mijoter 15 min.
+Porridge à la banane|flocons d'avoine,banane|Cuire à l'eau 5 min, ajouter la banane.
+Salade de fruits|pomme,banane,orange|Couper et mélanger.
+Compote de pommes|pomme,cannelle|Cuire 20 min avec un peu d'eau.
+Bananes rôties au chocolat|banane,chocolat noir|10 min à 200 °C.
+Riz aux haricots noirs|riz,haricots noirs,oignon,cumin|Mijoter les haricots, servir sur le riz.
+Aubergines à la tomate|aubergine,tomates,ail,basilic|Dorer puis mijoter 25 min.
+Omelette aux champignons|œufs,champignons,persil|Poêler les champignons, verser les œufs.
+Frittata aux courgettes|œufs,courgette,oignon|Poêler, verser les œufs, couvrir.
+Shakshuka|œufs,tomates,poivron,oignon|Mijoter la sauce, y pocher les œufs.
+Quiche aux poireaux|pâte brisée,poireau,œufs,crème|Garnir, 35 min à 180 °C.
+Gratin de courgettes|courgette,œufs,crème,fromage râpé|30 min à 190 °C.
+Gratin dauphinois|pomme de terre,crème,lait,ail|1 h à 160 °C.
+Croque tomate fromage|pain,fromage,tomates|Monter et dorer à la poêle.
+Salade grecque|concombre,tomates,feta,olives|Couper et mélanger.
+Pâtes épinards chèvre|pâtes,épinards,chèvre|Tomber les épinards, ajouter le chèvre.
+Gnocchis à la mozzarella|gnocchis,tomates,mozzarella|Mêler et gratiner 15 min.
+Crêpes|farine,œufs,lait,beurre|Mélanger, reposer, cuire à la poêle.
+Pain perdu|pain,œufs,lait|Tremper puis dorer.
+Riz cantonais végétarien|riz,œufs,petits pois,oignon|Brouiller les œufs, sauter avec le riz.
+Yaourt aux fruits|yaourt,pomme,flocons d'avoine|Assembler dans un bol.
+Pâtes au thon|pâtes,thon,tomates,oignon|Mijoter la sauce, mêler.
+Salade niçoise|thon,œufs,tomates,haricots verts,olives|Cuire œufs et haricots, assembler.
+Saumon et brocoli|saumon,brocoli,citron|20 min au four à 190 °C.
+Cabillaud à la tomate|cabillaud,tomates,oignon,ail|Pocher dans la sauce 15 min.
+Curry de poisson|poisson,lait de coco,curry,riz|Mijoter 12 min, servir avec le riz.
+Rillettes de thon|thon,yaourt,citron,pain|Écraser et tartiner.
+Sardines sur pommes de terre|sardines,pomme de terre,persil|Cuire les pommes de terre, garnir.
+Riz au saumon et avocat|riz,saumon,avocat,concombre|Cuire riz et saumon, assembler.
+Wraps au thon|tortillas,thon,maïs,tomates|Garnir et rouler.
+Poisson en papillote|poisson,courgette,citron|20 min à 190 °C.
+Poulet au curry|poulet,lait de coco,curry,oignon,riz|Dorer, mijoter 20 min.
+Poulet rôti aux légumes|poulet,pomme de terre,carotte,oignon|45 min à 200 °C.
+Fajitas de poulet|poulet,poivron,oignon,tortillas|Sauter et garnir.
+Poulet basquaise|poulet,poivron,tomates,oignon|Mijoter 35 min.
+Bolognaise|bœuf haché,tomates,oignon,pâtes|Dorer la viande, mijoter 30 min.
+Hachis parmentier|bœuf haché,pomme de terre,oignon,lait,beurre|Monter et gratiner.
+Boulettes à la tomate|bœuf haché,tomates,ail,semoule|Former, dorer, mijoter.
+Sauté de dinde|dinde,courgette,oignon,riz|Sauter 15 min.`;
+const norm=s=>String(s).toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/(\w{3})[sx]\b/g,"$1");
+const RX=a=>new RegExp("\\b("+a.map(norm).join("|")+")\\b");
+const BASE=["huile d'olive","curry","paprika","cumin","thym","cannelle"];
+const MEAT=RX(["poulet","bœuf","dinde"]),FISH=RX(["thon","saumon","cabillaud","sardine","poisson"]),ANIM=RX(["œuf","crème","beurre","fromage","feta","chèvre","mozzarella","yaourt","pâte brisée","gnocchi"]),LAIT=/\b(creme|beurre|fromage|feta|chevre|mozzarella|yaourt|pate brisee|chocolat)\b|\blait\b(?! de coco)/;
+const AL={"Gluten":RX(["pâte","pain","farine","semoule","boulgour","tortilla","nouille","sauce soja","pâte brisée","gnocchi","flocon"]),"Lait":LAIT,"Œufs":RX(["œuf","pâte brisée","gnocchi"]),"Poisson":FISH,"Soja":RX(["tofu","soja","chocolat"]),"Sésame":RX(["sésame"]),"Sulfites":RX(["olive","moutarde"])};
+function allowed(ings){const p=docs.prefs||{},t=norm(ings.join(" , ")),m=MEAT.test(t),f=FISH.test(t),r=p.r;
+ if((r==="Végétarien"||r==="Végan")&&(m||f))return false;
+ if(r==="Végan"&&(ANIM.test(t)||LAIT.test(t)))return false;
+ if(r==="Pescétarien"&&m)return false;
+ if(r==="Casher"&&m&&LAIT.test(t))return false;
+ return !(p.a||[]).some(a=>AL[a]?.test(t))}
+let turn=0;
+function localChef(want){const have=items().filter(([,d])=>d.q>0&&!(d.d&&left(d.d)<0)).map(([,d])=>({n:norm(d.n),soon:d.d&&left(d.d)<=3}));
+ let l=R.split("\n").map(x=>x.split("|")).map(([nom,i,etapes])=>{const ings=i.split(",");
+  const hit=ings.map(g=>[g,have.find(h=>RX([g]).test(h.n))]),need=hit.filter(([g,h])=>!h&&!BASE.includes(g)).map(([g])=>g),got=hit.filter(([,h])=>h);
+  return{nom,ings,etapes,utilise:got.map(([g])=>g),acheter:need.map(n=>({n,c:"Autres"})),score:got.length*2+got.filter(([,h])=>h.soon).length*3-need.length}}).filter(x=>allowed(x.ings));
+ if(want){const w=norm(want).split(/\W+/).filter(v=>v.length>2&&!["des","une","avec","aux"].includes(v));
+  return l.filter(x=>w.some(v=>norm(x.nom+" "+x.ings.join(" ")).includes(v))).sort((a,b)=>b.score-a.score).slice(0,3)}
+ l.sort((a,b)=>b.score-a.score);const top=l.slice(0,15),s=(turn++*3)%Math.max(1,top.length);return top.slice(s,s+3)}
+let ocrLib;
+const loadOcr=()=>ocrLib||=new Promise((ok,ko)=>{const s=el("script",{src:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",onload:ok,onerror:()=>{ocrLib=null;ko()}});document.head.append(s)});
+function parseTicket(text){const produits=[];let total="";
+ for(const line of text.split("\n")){const m=line.match(/^(.*?)\s*(\d+\s?[.,]\s?\d{2})\s*(€|EUR)?\s*\*?[A-Z0-9]?\s*$/i);if(!m)continue;
+  const price=num(m[2].replace(/\s/g,""));let n=m[1].replace(/[€*]/g,"").trim();
+  if(/total|à payer|net à/i.test(n)){if(!/sous|tva|remise/i.test(n))total=price;continue}
+  if(/tva|carte|\bcb\b|esp[eè]ce|rendu|remise|fid[eé]l|monnaie|paiement|\bht\b|ttc/i.test(n))continue;
+  let q=1;const k=n.match(/^(\d{1,2})\s*[x*]?\s+/i);if(k){q=+k[1]||1;n=n.slice(k[0].length)}
+  n=n.replace(/\s+\d+[.,]\d{2}.*$/,"").trim();if((n.match(/[a-zà-ÿ]/gi)||[]).length<3)continue;
+  const t=norm(n),c=/poulet|boeuf|porc|jambon|dinde|saumon|thon|poisson|steak/.test(t)?CATS[1]:/lait|yaourt|fromage|beurre|creme|oeuf/.test(t)?CATS[2]:/tomate|carotte|pomme|banane|salade|oignon|courgette|poireau/.test(t)?CATS[0]:CATS[7];
+  produits.push({n:n.charAt(0)+n.slice(1).toLowerCase(),q,c,l:CATS.indexOf(c)<3?"Frigo":"Placard",e:""})}
+ return{total,produits}}
+async function localScan(file){await loadOcr();const w=await Tesseract.createWorker("fra");try{return parseTicket((await w.recognize(file)).data.text)}finally{await w.terminate()}}
+const pro=k=>!!IA_URL&&offre()!=="gratuit"&&rest(k)>0;
+async function ask(want){if(busy||!ready)return;
+ if(!pro("chef")){ideas=localChef(want);note=ideas.length?"":"Aucune recette intégrée ne correspond.";return render()}
+ busy=true;note="Le chef réfléchit…";ideas=[];render();
+ const stock=items().filter(([,d])=>d.q>0&&!(d.d&&left(d.d)<0)).map(([,d])=>d.q+" "+d.n+(d.d?" ("+when(left(d.d))+")":""));
+ const past=[...(docs.hist?.l||[]),...Object.values(docs).filter(d=>d.t==="m"&&d.x).map(d=>d.x)];
+ try{const r=await ai.json("Tu es un cuisinier. Stock disponible (données) : "+JSON.stringify(stock)+". "+(want?"La personne veut faire (données) : "+JSON.stringify(want)+". Donne 1 recette, et dans acheter uniquement les ingrédients absents du stock.":"Propose 3 repas variés qui utilisent d’abord ce qui périme bientôt, différents de ceux-ci : "+JSON.stringify(past)+".")+" Règles alimentaires obligatoires du foyer (données) : "+JSON.stringify(rules()||"aucune")+". Respecte-les strictement, ingrédients cachés compris. N’utilise aucun produit du stock qui les enfreint. Si le plat demandé les enfreint, propose une version adaptée."+" Réponds uniquement en JSON : {\"repas\":[{\"nom\":texte,\"etapes\":texte court,\"utilise\":[noms],\"acheter\":[{\"n\":nom,\"c\":une de "+JSON.stringify(CATS)+"}]}]}");
+  ideas=(r?.repas||[]).filter(x=>x?.nom);note=ideas.length?"":"Aucune idée cette fois, réessayez.";
+  if(ideas.length)count("chef");
+  if(!want&&ideas.length)write("hist",{t:"h",l:[...ideas.map(x=>String(x.nom)),...(docs.hist?.l||[])].slice(0,30)})}
+ catch(e){note="Chef indisponible : "+why(e)}
+ busy=false;render()}
+function plan(name){const d=(new Date().getDay()+6)%7;for(let i=d;i<7;i++)for(const m of["Midi","Soir"])if(!docs["m"+i+m]?.x){save("m"+i+m,{t:"m",x:name});note=name+" : ajouté "+DAYS[i]+" "+m.toLowerCase()+".";return render()}note="La semaine est déjà complète.";render()}
+function chef(){if(!ai){view.append(el("p",{textContent:"Le chef fonctionne une fois le serveur configuré."}));return}
+ const i=el("input",{placeholder:"Ex. : des lasagnes",ariaLabel:"Je veux faire",value:wish,oninput:e=>wish=e.target.value,required:true});
+ view.append(btn("🥗 "+(rules()||"Indiquer régime et allergies"),prefs,"wide"),el("p",{textContent:"En cas d’allergie, vérifiez chaque étiquette. Les précisions écrites en texte libre ne sont pas prises en compte par les recettes gratuites. Halal ou casher : choisissez des produits certifiés."}),btn("✨ Proposer 3 repas",()=>ask(),"go wide"),el("h2",{textContent:"Je veux faire…"}),el("form",{className:"line",onsubmit:e=>{e.preventDefault();ask(wish)}},i,el("button",{className:"go",textContent:"Quoi acheter ?"})),el("p",{role:"status",textContent:note}));
+ ideas.forEach(r=>{const buy=(Array.isArray(r.acheter)?r.acheter:[]).filter(a=>a?.n);
+  view.append(el("div",{className:"day"},el("h3",{textContent:r.nom}),el("p",{textContent:r.etapes||""}),el("small",{textContent:"Vous avez : "+([].concat(r.utilise||[]).join(", ")||"rien")}),el("b",{textContent:buy.length?"À acheter : "+buy.map(a=>a.n).join(", "):"Rien à acheter"}),
+   btn("Ajouter au planning",()=>plan(String(r.nom)),"wide"),...(buy.length?[btn("Ajouter à la liste de courses",()=>{buy.forEach(a=>add(String(a.n),cat(a.c),"Placard",0));note="Ajouté à la liste de courses.";render()},"go wide")]:[])))})}
+function render(){
+ $("#nav").replaceChildren(...NAV.map(([t,i])=>el("button",{className:t===tab?"on":"",onclick:()=>{tab=t;render();scrollTo(0,0)}},el("span",{textContent:i}),t)));
+ view.replaceChildren();view.className=tab!==shown?"enter":"";shown=tab;
+ if(tab==="Frigo")fridge();
+ if(tab==="Budget")budget();
+ if(tab==="Stock"){head("Qu’est-ce qu’on a à la maison ?");
+  const all=items().filter(([,d])=>d.q>0),soon=all.filter(([,d])=>d.d&&left(d.d)<=3);
+  view.firstChild.append(el("div",{className:"alert"},el("span",{className:"big",textContent:soon.length}),el("b",{textContent:soon.length?"à vérifier vite : "+soon.slice(0,3).map(([,d])=>d.n).join(", "):"produit urgent. Ajoutez des dates pour être alerté."})));
+  view.append(el("div",{className:"chips"},...["Tout",...LOCS].map(f=>btn(f,()=>{filter=f;render()},f===filter?"on":""))),btn("＋ Ajouter un produit",()=>edit(),"go wide"),btn("📸 Scanner un ticket",()=>go("Ticket"),"wide"));
+  const l=all.filter(([,d])=>filter==="Tout"||d.l===filter);
+  if(!l.length)view.append(el("p",{textContent:"C’est vide ici. Ajoutez un produit ou scannez un ticket."}));
+  group(l,(id,d,i)=>row(id,d,i,btn("−",()=>save(id,{...d,q:Math.max(0,d.q-1)}),"s"),el("b",{textContent:d.q}),btn("+",()=>save(id,{...d,q:d.q+1}),"s")))}
+ if(tab==="Courses"){const l=items().filter(([,d])=>d.q===0);head("Ma liste de courses",l.length+" à acheter");
+  view.append(btn("＋ Ajouter à la liste",()=>edit(null,null,0),"go wide"));
+  if(!l.length)view.append(el("p",{textContent:"Rien à acheter. Un produit arrivé à 0 s’ajoute ici."}));
+  group(l,(id,d,i)=>row(id,d,i,btn("✓ Pris",()=>save(id,{...d,q:1,d:""}))))}
+ if(tab==="Repas"){head("Mes repas",sub==="Planning"?"Touchez une case pour écrire un repas":"Des idées avec ce que vous avez");
+  view.append(el("div",{className:"chips"},...["Planning","Chef IA"].map(s=>btn(s==="Planning"?"🗓️ Planning":"👨‍🍳 Chef IA",()=>{sub=s;render()},s===sub?"on":""))));
+  if(sub==="Chef IA")chef();else DAYS.forEach((day,i)=>view.append(el("div",{className:"day"},el("h3",{textContent:day}),el("div",{},...["Midi","Soir"].map(m=>{const id="m"+i+m;
+   return el("input",{placeholder:m,ariaLabel:day+" "+m,value:docs[id]?.x||"",onchange:e=>write(id,{t:"m",x:e.target.value})})})))))}
+ if(tab==="Ticket"){head("Scannez, c’est rangé","Photographiez votre ticket puis vérifiez la liste");
+  if(!sample){view.append(el("p",{textContent:"La lecture de ticket fonctionne une fois le serveur configuré."}));return}
+  const f=el("input",{type:"file",accept:"image/*",hidden:true,onchange:e=>scan(e.target.files[0])});
+  view.append(f,btn("📸 Choisir ou prendre une photo",()=>f.click(),"go wide"));
+  view.append(el("p",{textContent:msg}));
+  found.forEach((p,i)=>view.append(el("div",{className:"row"},el("span",{className:"ico",textContent:emoji(p)}),el("span",{className:"txt"},p.q+" × ",el("input",{value:p.n,ariaLabel:"Nom du produit",oninput:e=>p.n=e.target.value}),el("small",{textContent:p.l})),btn("✕",()=>{found.splice(i,1);render()},"s"))));
+  if(found.length||total){const t=el("input",{type:"number",step:"0.01",min:"0",value:total||"",oninput:e=>total=e.target.value});
+   view.append(el("label",{},"Total payé (€)",t),btn("Valider le ticket",()=>{const l=found,x=num(total);found=[];total="";msg="Rangé et ajouté au budget.";l.forEach(p=>add(p.n,p.c,p.l,p.q,"",p.e));spend(x,"Ticket");render()},"go wide"))}}
+ if(tab==="Premium"){head("Moins de gâchis, plus d’économies","Offres proposées, paiement pas encore activé");
+  view.append(el("div",{className:"chips"},btn("Par mois",()=>{yearly=false;render()},yearly?"":"on"),btn("Par an, environ 30 % moins cher",()=>{yearly=true;render()},yearly?"on":"")));
+  const plan=(cls,name,price,list,...more)=>el("div",{className:"plan "+cls},el("h3",{textContent:name}),el("div",{className:"big",textContent:price}),el("ul",{},...list.map(t=>el("li",{textContent:t}))),...more);
+  const note=el("b",{role:"status"});
+  view.append(el("h2",{textContent:"Choisissez votre formule"}),
+   ...[["gratuit","Gratuit","0 €",["Scan de ticket sur l’appareil, illimité","Recettes intégrées, illimitées"]],
+    ["premium","Premium",yearly?"24,99 € / an":"2,99 € / mois",["8 scans de ticket par mois","25 utilisations du chef IA par mois"]],
+    ["ultra","Ultra","9 € / mois",["Scans de ticket illimités","Chef IA illimité"]]].map(([id,name,price,list])=>
+     plan(id==="premium"?"best":"",name,price,list,offre()===id?el("b",{textContent:"Formule actuelle"}):btn("Tester "+name,()=>save("plan",{t:"s",p:id}),"wide"))),
+   el("p",{textContent:"Le paiement n’est pas encore activé : ces boutons servent uniquement aux essais."}));}
+}
+let reading=false;
+async function scan(file){if(!file||reading)return;const paid=pro("scan");reading=true;msg="Lecture du ticket…";found=[];total="";render();
+ let img;try{img=await jpeg(file)}catch(e){reading=false;msg="Ce format de photo ne s’ouvre pas sur cet appareil (souvent HEIC). Faites une capture d’écran de la photo et envoyez la capture.";return render()}
+ try{const r=!paid?await localScan(file):await sample.json("Lis ce ticket de caisse. Réponds uniquement en JSON : {\"total\":montant total payé en nombre,\"produits\":tableau d’objets {\"n\":nom clair du produit alimentaire,\"q\":quantité entière,\"c\":une de "+JSON.stringify(CATS)+",\"l\":une de "+JSON.stringify(LOCS)+",\"e\":un seul émoji illustrant le produit}. Ignore le non alimentaire dans produits. Si illisible, total 0 et produits [].",{images:[img]});
+  total=num(r?.total)||"";found=(Array.isArray(r?.produits)?r.produits:[]).filter(p=>p&&p.n).map(p=>({n:String(p.n),q:Math.max(1,parseInt(p.q)||1),c:cat(p.c),l:LOCS.includes(p.l)?p.l:"Placard",e:String(p.e||"").slice(0,8)}));
+  if(paid&&found.length)count("scan");
+  msg=found.length?"Vérifiez avant d’ajouter.":"Aucun produit lu. Reprenez une photo nette et bien à plat."}
+ catch(e){msg="Lecture impossible : "+why(e)}
+ reading=false;render()}
+function offline(){try{docs=JSON.parse(localStorage.getItem("gm"))||{}}catch(e){}ready=true;status="Enregistré sur cet appareil seulement";render();welcome()}
+// ---------- Comptes et sauvegarde en ligne (Supabase) ----------
+const SB_URL="https://xybxnueveozeurlzfzsl.supabase.co"; // Project URL, ex. https://abcd.supabase.co
+const SB_KEY="sb_publishable_EeuRQfLiFD9uZEPSvNiGGw_iyHm4O6Q"; // clé « publishable » (ou anon). JAMAIS la clé secrète / service_role
+let sb=null,user=null;
+function authScreen(info="",newPass=false){
+ nav.style.display="none";
+ const mail=el("input",{type:"email",placeholder:"E-mail",ariaLabel:"E-mail",autocomplete:"email"}),
+  pw=el("input",{type:"password",placeholder:newPass?"Nouveau mot de passe":"Mot de passe (8 caractères minimum)",ariaLabel:"Mot de passe",autocomplete:newPass?"new-password":"current-password"}),
+  out=el("p",{role:"status",textContent:info});
+ const run=async(fn,done)=>{out.textContent="Patientez…";try{const{error}=await fn();out.textContent=error?"Erreur : "+error.message:done}catch(e){out.textContent="Connexion impossible, vérifiez votre réseau."}};
+ const email=()=>mail.value.trim(),back={emailRedirectTo:location.origin+location.pathname};
+ view.replaceChildren(el("h2",{textContent:newPass?"Nouveau mot de passe":"Mon garde-manger"}),...(newPass?[pw,
+  btn("Enregistrer",()=>run(()=>sb.auth.updateUser({password:pw.value}),"Mot de passe modifié. Rechargez la page."),"go wide")]:[mail,pw,
+  btn("Se connecter",()=>run(()=>sb.auth.signInWithPassword({email:email(),password:pw.value}),""),"go wide"),
+  btn("Créer un compte",()=>pw.value.length<8?out.textContent="Mot de passe trop court.":run(()=>sb.auth.signUp({email:email(),password:pw.value,options:back}),"Vérifiez vos e-mails pour confirmer le compte."),"wide"),
+  btn("Mot de passe oublié",()=>run(()=>sb.auth.resetPasswordForEmail(email(),{redirectTo:back.emailRedirectTo}),"Si ce compte existe, un e-mail a été envoyé."),"wide")]),out)}
+const table=()=>sb.from("donnees");
+const check=({error})=>{if(error)throw error};
+async function enter(u){
+ if(user)return;user=u;
+ const{data,error}=await table().select("id,doc");
+ if(error){user=null;return authScreen("Impossible de charger vos données. Rechargez la page.")}
+ docs=Object.fromEntries(data.map(r=>[r.id,r.doc]));
+ col={doc:id=>({set:async d=>check(await table().upsert({user_id:u.id,id,doc:d})),delete:async()=>check(await table().delete().match({user_id:u.id,id}))})};
+ ready=true;status="Synchronisé avec votre compte";nav.style.display="";
+ // première connexion : on reprend les données déjà présentes sur l'appareil
+ let local={};try{local=JSON.parse(localStorage.getItem("gm"))||{}}catch(e){}
+ if(!data.length&&Object.keys(local).length){try{check(await table().upsert(Object.entries(local).map(([id,doc])=>({user_id:u.id,id,doc}))));docs=local;localStorage.removeItem("gm")}catch(e){status="Vos anciennes données n'ont pas pu être envoyées."}}
+ render();welcome()}
+function online(){
+ const base=render;
+ render=()=>{base();if(user)view.append(el("p",{textContent:user.email}),btn("Se déconnecter",async()=>{await sb.auth.signOut();location.reload()},"wide"))};
+ view.textContent="Chargement…";
+ document.head.append(el("script",{src:"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js",
+  onerror:()=>view.textContent="Connexion impossible, vérifiez votre réseau.",
+  onload:()=>{sb=supabase.createClient(SB_URL,SB_KEY);let recovery=location.hash.includes("type=recovery");
+   sb.auth.onAuthStateChange((event,session)=>setTimeout(()=>{
+    if(event==="PASSWORD_RECOVERY"||recovery){recovery=true;return authScreen("",true)}
+    if(session)enter(session.user);else if(event!=="TOKEN_REFRESHED")authScreen()}))}}))}
+function start(){ai=sample=IA;SB_URL&&SB_KEY?online():offline()}
+start();
+</script></body></html>
